@@ -3,7 +3,7 @@ import { is } from 'electron-util';
 import { autoUpdater, UpdateInfo } from 'electron-updater';
 import ConfigManager from './config';
 import Util from './util';
-import { updaterChannel } from './lib/updateChannel';
+import { updaterChannel, UPDATE_FEED_URL } from './lib/updateChannel';
 import { AppWindow, DownloadProgress } from './types';
 
 const TIMEOUT_UPDATE = 600 * 1000;
@@ -31,8 +31,9 @@ class UpdateManager {
 		autoUpdater.autoDownload = false;
 		autoUpdater.autoInstallOnAppQuit = false;
 		autoUpdater.channel = updaterChannel(channel);
-		// Releases are published as GitHub pre-releases (unsigned builds), which the provider skips by default
-		autoUpdater.allowPrerelease = true;
+		// Read the feed from the Pages site instead of the GitHub API (overrides the baked-in app-update.yml)
+		autoUpdater.setFeedURL({ provider: 'generic', url: UPDATE_FEED_URL });
+		Util.log('info', `Update feed: ${UPDATE_FEED_URL}, channel: ${autoUpdater.channel || 'latest'}`);
 
 		this.setTimeout();
 
