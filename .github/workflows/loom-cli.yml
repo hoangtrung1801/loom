@@ -71,15 +71,18 @@ jobs:
       # prebuilt musl tantivy libs need for a static link. (Ubuntu's musl-gcc
       # wrapper pulls in glibc's libgcc_eh and fails with _dl_find_object.)
       # The container is arch-native on each runner, so no cross toolchain.
+      # Go is pinned (tag + multi-arch digest, GOTOOLCHAIN=local): Go >= 1.26.11
+      # rejects the ".llvmbc" LTO section in the prebuilt libtantivy_go.a as a
+      # cgo LDFLAGS input. Bump only after the tantivy libs are rebuilt without LTO.
       - name: Build loom
         working-directory: .
         run: |
           docker run --rm \
             -v "$PWD":/src -w /src/loom-heart \
-            -e CGO_ENABLED=1 -e GOTOOLCHAIN=auto -e GOPRIVATE=github.com/anyproto \
+            -e CGO_ENABLED=1 -e GOTOOLCHAIN=local -e GOPRIVATE=github.com/anyproto \
             -e CGO_LDFLAGS="-L/src/loom-heart/deps/libs/${{ matrix.tantivy }}" \
             -e GOFLAGS=-buildvcs=false -e VERSION \
-            golang:1.26-alpine sh -ec '
+            golang:1.26.10-alpine@sha256:87c65a688975c0b1d4585d204874c45ca78354670e3a5f11368c5a492303d696 sh -ec '
               apk add --no-cache build-base git
               # Tags/flags mirror makefiles/ci-cross-compile-library.mk (linux targets).
               # Alpine gcc defaults to PIE, which turns -static into a static-pie link that
