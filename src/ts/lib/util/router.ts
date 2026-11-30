@@ -128,6 +128,26 @@ class UtilRouter {
 	};
 
 	/**
+	 * Expands a short space reference (tail of the CID half) to the full space id.
+	 * Returns the input unchanged when it is already a known id or the match is not unique.
+	 * @param {string} id - Full or short space id.
+	 * @returns {string} The full space id when resolvable.
+	 */
+	expandSpaceId (id: string): string {
+		if (!id || id.includes('.')) {
+			return id;
+		};
+
+		const ids = U.Space.getList().map(it => it.targetSpaceId).filter(it => it);
+		if (ids.includes(id)) {
+			return id;
+		};
+
+		const found = ids.filter(it => it.split('.')[0].endsWith(id));
+		return (found.length == 1) ? found[0] : id;
+	};
+
+	/**
 	 * Navigates to a route with optional parameters.
 	 * @param {string} route - The route string.
 	 * @param {Partial<I.RouteParam>} param - Additional navigation parameters.
@@ -142,6 +162,12 @@ class UtilRouter {
 		const { space } = S.Common;
 		const { replace, onRouteChange } = param;
 		const routeParam = this.getParam(route);
+
+		// Links made by the API/CLI may carry the short space id (last 6 chars of the CID half)
+		if (routeParam.spaceId) {
+			routeParam.spaceId = this.expandSpaceId(routeParam.spaceId);
+		};
+
 		const newRoute = this.build(routeParam);
 
 		let updateTabRoute = param.updateTabRoute;
