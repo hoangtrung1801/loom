@@ -9,6 +9,7 @@ module.exports = tseslint.config(
 			'dist/**',
 			'build/**',
 			'tools/**',
+			'landing/**',
 			'extension/**',
 			'*.config.js',
 			'*.config.mjs',
