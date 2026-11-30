@@ -191,7 +191,7 @@ p { margin: 0; }
 .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .col-name { font: 600 0.7rem/1.3 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); padding: 2px 2px 4px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; font-size: 0.8rem; line-height: 1.3; overflow-wrap: anywhere; }
-.col:nth-child(2) .card { border-left: 3px solid var(--madder); }
+.col:nth-child(2) .card { background: var(--madder-soft); border-color: color-mix(in srgb, var(--madder) 35%, transparent); }
 .col:nth-child(3) .card { color: var(--muted); text-decoration: line-through; }
 
 /* CLI */
