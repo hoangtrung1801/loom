@@ -19,6 +19,15 @@ bun run preview    # wrangler pages dev dist: page AND the /o function, http://1
 
 Browsers do not report a failed custom-scheme launch, so the page keeps the manual button and Download link visible.
 
+## Auto-update feed
+
+`/update/*` is the feed the desktop app reads (electron-updater `generic` provider, `UPDATE_FEED_URL` in `electron/ts/lib/updateChannel.ts`). Pages cannot host installers (25 MB per file), so:
+
+- `GET /update/latest*.yml` (also `alpha*`/`beta*`): finds the newest non-draft GitHub release (pre-releases included) and returns its manifest. Cached about 5 minutes in the edge Cache API; if GitHub fails the last cached copy is served, otherwise 502.
+- `GET /update/<file>` (installers, `.blockmap`): 302 to `https://github.com/hoangtrung1801/loom/releases/download/<tag>/<file>` for the same tag. Only a single plain file name with an allowlisted extension is accepted; anything else is 404.
+
+GitHub releases stay the source of truth, CI is unchanged. Code: `functions/_lib/updateFeed.ts`. Note: macOS cannot install unsigned updates, which is an existing limitation.
+
 ## Deploy (owner runs this)
 
 Not deployed from CI. Log in once (`bunx wrangler login`), then:

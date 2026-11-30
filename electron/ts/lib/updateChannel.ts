@@ -1,11 +1,13 @@
 /**
- * Maps Loom's channel setting to what electron-updater's GitHub provider needs.
- *
- * Every Loom release is published as a GitHub pre-release (the builds are unsigned), and the provider
- * ignores pre-releases unless `allowPrerelease` is on. With it on, an explicit channel of "latest"
- * matches no release at all (the provider only follows alpha/beta/custom tags in that case), so the
- * default channel has to be passed as null, which makes it take the newest release and read
- * latest*.yml from it. alpha and beta keep their names.
+ * Update feed: a Cloudflare Pages Function (landing/functions/update) that serves latest*.yml of the newest
+ * GitHub release (pre-releases included) and 302s installers to the GitHub release assets.
+ */
+export const UPDATE_FEED_URL = 'https://getloom.pages.dev/update/';
+
+/**
+ * Maps Loom's channel setting to what electron-updater needs. The generic provider reads
+ * `<channel>.yml` (plus the -mac / -linux suffix) from the feed; the default channel is null, which
+ * electron-updater turns into "latest". alpha and beta keep their names.
  */
 export const updaterChannel = (channel: string): string | null => {
 	const value = String(channel || '').trim();
